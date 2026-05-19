@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriVision — Diagnostic et Conseil</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --green-900: #0D2818;
+            --green-800: #1A4A2E;
+            --green-700: #246B3F;
+            --green-600: #2E8B57;
+            --green-500: #3DAA6B;
+            --green-400: #5EC287;
+            --green-300: #8DDCA8;
+            --green-200: #BBF0CC;
+            --green-100: #E0F9E9;
+            --green-50:  #F2FDF5;
+            --red-600: #C0392B;
+            --red-100: #FDECEA;
+            --cream: #FAF8F3;
+            --warm-gray: #F0EDE6;
+            --border: rgba(0,0,0,0.08);
+            --border-med: rgba(0,0,0,0.14);
+            --text-primary: #1A1A1A;
+            --text-secondary: #5C5C5C;
+            --text-muted: #9A9A9A;
+            --white: #FFFFFF;
+            --shadow-sm: 0 1px 4px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.05);
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--cream);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* ===== NAVBAR ===== */
+        nav {
+            background: var(--green-900);
+            height: 64px;
+            display: flex; align-items: center; padding: 0 2rem; gap: 1rem;
+            position: sticky; top: 0; z-index: 100;
+            border-bottom: 1px solid rgba(255,255,255,0.07);
+        }
+
+        .nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+        .logo-icon {
+            width: 36px; height: 36px; background: var(--green-500); border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .logo-icon svg { width: 20px; height: 20px; color: white; }
+        .logo-text { font-family: 'DM Serif Display', serif; font-size: 1.25rem; color: white; letter-spacing: -0.02em; }
+        .logo-text span { color: var(--green-300); }
+        .nav-tagline { font-size: 0.75rem; color: rgba(255,255,255,0.4); padding-left: 1rem; border-left: 1px solid rgba(255,255,255,0.12); margin-left: 0.25rem; }
+
+        .nav-right { margin-left: auto; display: flex; align-items: center; gap: 0.75rem; }
+        .nav-badge {
+            background: rgba(93,202,165,0.15); color: var(--green-300); font-size: 0.72rem; font-weight: 500;
+            padding: 4px 10px; border-radius: 20px; border: 1px solid rgba(93,202,165,0.25); display: flex; align-items: center; gap: 6px;
+        }
+        .nav-badge::before { content: ''; width: 6px; height: 6px; background: var(--green-400); border-radius: 50%; animation: pulse 2s infinite; }
+
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+        /* ===== MAIN LAYOUT ===== */
+        main { flex: 1; display: grid; grid-template-columns: 1fr 400px; height: calc(100vh - 64px); overflow: hidden; }
+
+        /* ===== LEFT PANEL ===== */
+        .left-panel { padding: 2rem; overflow-y: auto; display: flex; flex-direction: column; gap: 1.5rem; }
+        .left-panel::-webkit-scrollbar { width: 4px; }
+        .left-panel::-webkit-scrollbar-track { background: transparent; }
+        .left-panel::-webkit-scrollbar-thumb { background: var(--border-med); border-radius: 4px; }
+
+        .section-title { font-family: 'DM Serif Display', serif; font-size: 1.5rem; color: var(--text-primary); letter-spacing: -0.02em; }
+        .section-subtitle { font-size: 0.82rem; color: var(--text-muted); margin-top: 3px; }
+
+        /* DESCRIPTION TEXT */
+        .intro-text {
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: var(--text-secondary);
+            background: white;
+            padding: 1.25rem;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        /* UPLOAD ZONE */
+        .upload-zone {
+            border: 1.5px dashed var(--green-300); border-radius: 16px; background: linear-gradient(135deg, var(--green-50) 0%, rgba(255,255,255,0.6) 100%);
+            padding: 2.5rem 2rem; text-align: center; cursor: pointer; transition: all 0.25s ease; position: relative;
+        }
+        .upload-zone:hover, .upload-zone.dragover {
+            border-color: var(--green-500); background: linear-gradient(135deg, #E8F8EF 0%, rgba(255,255,255,0.9) 100%);
+            transform: translateY(-1px); box-shadow: 0 8px 32px rgba(46,139,87,0.12);
+        }
+        .upload-zone-icon {
+            width: 56px; height: 56px; background: var(--green-100); border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; border: 2px solid var(--green-200);
+        }
+        .upload-zone-icon svg { width: 24px; height: 24px; color: var(--green-600); }
+        .upload-zone h3 { font-size: 0.95rem; font-weight: 500; color: var(--text-primary); margin-bottom: 0.35rem; }
+        .upload-zone p { font-size: 0.78rem; color: var(--text-muted); }
+
+        /* PREVIEW */
+        .preview-card { border-radius: 16px; overflow: hidden; background: white; border: 1px solid var(--border); box-shadow: var(--shadow-sm); display: none; }
+        .preview-image-wrap { position: relative; height: 280px; }
+        .preview-image-wrap img { width: 100%; height: 100%; object-fit: cover; }
+        .preview-image-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(10,30,20,0.6) 0%, transparent 60%); }
+        .preview-label { position: absolute; bottom: 12px; left: 14px; font-size: 0.72rem; color: rgba(255,255,255,0.75); font-weight: 500; }
+        .preview-actions { padding: 1rem; display: flex; gap: 0.5rem; }
+        
+        .btn-analyze {
+            flex: 1; background: var(--green-600); color: white; border: none; border-radius: 10px; padding: 0.85rem 1rem;
+            font-family: 'DM Sans', sans-serif; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease;
+            display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+        }
+        .btn-analyze:hover { background: var(--green-700); transform: translateY(-1px); }
+        .btn-analyze:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+        .btn-reset { width: 48px; border-radius: 10px; border: 1px solid var(--border-med); background: var(--warm-gray); cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--text-secondary); transition: all 0.2s; }
+        .btn-reset:hover { background: #e5e0d8; }
+
+        /* LOADING */
+        .loading-card { background: white; border-radius: 16px; border: 1px solid var(--border); padding: 3rem 2rem; text-align: center; display: none; }
+        .spinner { width: 50px; height: 50px; border: 4px solid var(--green-100); border-top-color: var(--green-500); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 1rem; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .loading-card p { font-size: 0.95rem; font-weight: 500; color: var(--text-primary); }
+        .loading-card .loading-sub { font-size: 0.8rem; color: var(--text-muted); margin-top: 6px; opacity: 0.7; }
+
+        /* RESULT */
+        .result-card { background: white; border-radius: 16px; border: 1px solid var(--border); box-shadow: var(--shadow-sm); overflow: hidden; display: none; }
+        .result-header { padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 0.75rem; }
+        .result-status-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--green-500); box-shadow: 0 0 0 4px var(--green-100); }
+        .result-header-label { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+        .result-header-value { font-size: 1.25rem; font-weight: 600; color: var(--text-primary); margin-top: 2px; }
+        .result-body { padding: 1.5rem; }
+        .confidence-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
+        .confidence-label { font-size: 0.85rem; color: var(--text-secondary); }
+        .confidence-value { font-size: 0.95rem; font-weight: 600; color: var(--green-600); }
+        .progress-bar-bg { height: 8px; background: var(--warm-gray); border-radius: 99px; overflow: hidden; }
+        .progress-bar-fill { height: 100%; border-radius: 99px; transition: width 1s cubic-bezier(0.34, 1.2, 0.64, 1); width: 0%; background: linear-gradient(90deg, var(--green-400), var(--green-600)); }
+        
+        .btn-new-scan {
+            width: 100%; margin-top: 1.5rem; background: var(--green-50); color: var(--green-700); border: 1px solid var(--green-200); border-radius: 10px;
+            padding: 0.85rem 1rem; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease;
+            display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+        }
+        .btn-new-scan:hover { background: var(--green-100); }
+        .error-text { font-size: 0.78rem; color: var(--red-600); margin-top: 0.5rem; display: none; }
+
+        /* ===== RIGHT PANEL (CHAT) ===== */
+        .right-panel { background: white; border-left: 1px solid var(--border); display: flex; flex-direction: column; height: 100%; overflow: hidden; }
+        .chat-header { padding: 1rem 1.25rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 0.75rem; flex-shrink: 0; }
+        .chat-avatar { width: 36px; height: 36px; background: var(--green-800); border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .chat-avatar svg { width: 18px; height: 18px; color: var(--green-300); }
+        .chat-header-text h3 { font-size: 0.9rem; font-weight: 600; color: var(--text-primary); }
+        .chat-header-text p { font-size: 0.72rem; color: var(--text-muted); display: flex; align-items: center; gap: 5px; }
+        .online-dot { width: 6px; height: 6px; background: #22C55E; border-radius: 50%; }
+
+        .chat-messages { flex: 1 1 0; min-height: 0; overflow-y: auto; padding: 1rem; display: flex; flex-direction: column; gap: 0.75rem; background: var(--cream); }
+        .chat-messages::-webkit-scrollbar { width: 4px; }
+        .chat-messages::-webkit-scrollbar-track { background: transparent; }
+        .chat-messages::-webkit-scrollbar-thumb { background: var(--border-med); border-radius: 4px; }
+        
+        .msg-row { display: flex; gap: 8px; align-items: flex-end; }
+        .msg-row.user { flex-direction: row-reverse; }
+        .msg-avatar { width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .msg-avatar.bot { background: var(--green-800); }
+        .msg-avatar.user-av { background: var(--green-500); }
+        .msg-avatar svg { width: 13px; height: 13px; }
+        .msg-bubble { max-width: 82%; padding: 0.65rem 0.85rem; border-radius: 14px; font-size: 0.85rem; line-height: 1.55; }
+        .msg-bubble.bot { background: white; color: var(--text-primary); border: 1px solid var(--border); border-bottom-left-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+        .msg-bubble.user { background: var(--green-700); color: white; border-bottom-right-radius: 4px; }
+        
+        /* ACCORDEON DES SOURCES */
+        .rag-sources-details {
+            margin-top: 10px;
+            font-size: 0.75rem;
+            background: var(--cream);
+            border: 1px solid var(--border-med);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .rag-sources-details summary {
+            padding: 8px 12px;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--text-secondary);
+            outline: none;
+            user-select: none;
+        }
+        .rag-sources-details summary:hover {
+            background: var(--warm-gray);
+        }
+        .sources-content {
+            padding: 10px 12px;
+            border-top: 1px solid var(--border-med);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            color: var(--text-secondary);
+        }
+        .source-item {
+            background: white;
+            padding: 8px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            line-height: 1.4;
+        }
+
+        .msg-typing { display: flex; gap: 4px; align-items: center; padding: 0.5rem 0.75rem; background: white; border: 1px solid var(--border); border-radius: 14px; border-bottom-left-radius: 4px; width: fit-content; }
+        .msg-typing span { width: 5px; height: 5px; background: var(--text-muted); border-radius: 50%; animation: blink 1.2s infinite; }
+        .msg-typing span:nth-child(2) { animation-delay: 0.2s; }
+        .msg-typing span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes blink { 0%, 80%, 100% { opacity: 0.3; transform: scale(0.85); } 40% { opacity: 1; transform: scale(1); } }
+
+        .suggestions { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.35rem; }
+        .suggestion-chip { background: var(--green-50); border: 1px solid var(--green-200); color: var(--green-700); font-size: 0.72rem; padding: 6px 12px; border-radius: 20px; cursor: pointer; transition: all 0.15s; font-family: 'DM Sans', sans-serif; font-weight: 500; }
+        .suggestion-chip:hover { background: var(--green-100); border-color: var(--green-400); transform: translateY(-1px); }
+
+        /* CHAT INPUT */
+        .chat-footer { padding: 1rem; border-top: 1px solid var(--border); flex-shrink: 0; background: white; }
+        .chat-input-row { display: flex; align-items: center; gap: 0.5rem; background: var(--cream); border-radius: 12px; border: 1px solid var(--border-med); padding: 0.4rem 0.4rem 0.4rem 1rem; transition: border-color 0.2s; }
+        .chat-input-row:focus-within { border-color: var(--green-400); box-shadow: 0 0 0 3px rgba(46,139,87,0.08); }
+        #chatInput { flex: 1; background: transparent; border: none; outline: none; font-family: 'DM Sans', sans-serif; font-size: 0.85rem; color: var(--text-primary); }
+        #chatInput::placeholder { color: var(--text-muted); }
+        .send-btn { width: 38px; height: 38px; background: var(--green-600); border: none; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: white; transition: background 0.2s; flex-shrink: 0; }
+        .send-btn:hover { background: var(--green-700); }
+        .send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .send-btn svg { width: 16px; height: 16px; margin-left: 2px; }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a class="nav-logo" href="#">
+            <div class="logo-icon">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+            </div>
+            <span class="logo-text">Agri<span>Vision</span></span>
+        </a>
+        <span class="nav-tagline">Détection et conseil agricole</span>
+        <div class="nav-right">
+            <span class="nav-badge">Service En Ligne</span>
+        </div>
+    </nav>
+
+    <main>
+        <!-- GAUCHE : IDENTIFICATION -->
+        <div class="left-panel">
+            <div class="section-header">
+                <div>
+                    <h2 class="section-title">Identification des Insectes</h2>
+                    <p class="section-subtitle">Analysez rapidement une photo prise dans votre champ</p>
+                </div>
+            </div>
+
+            <!-- Paragraphe descriptif simple -->
+            <p class="intro-text" id="introText">
+                Notre service vous aide à identifier facilement les insectes présents sur vos cultures. Prenez une photo claire, découvrez de quel insecte il s'agit, et discutez avec notre assistant pour trouver les solutions de traitement les plus adaptées à votre situation.
+            </p>
+
+            <div class="upload-zone" id="dropzone">
+                <input type="file" id="imageInput" accept="image/*" style="display:none">
+                <label for="imageInput" style="cursor:pointer;display:flex;flex-direction:column;align-items:center;">
+                    <div class="upload-zone-icon">
+                        <svg fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                    </div>
+                    <h3>Glisser-déposer ou cliquer</h3>
+                    <p>Choisissez une photo claire de l'insecte à identifier</p>
+                </label>
+            </div>
+
+            <div class="preview-card" id="previewCard">
+                <div class="preview-image-wrap">
+                    <img id="imagePreview" src="" alt="Aperçu">
+                    <div class="preview-image-overlay"></div>
+                    <span class="preview-label">Image sélectionnée — prête pour analyse</span>
+                </div>
+                <div class="preview-actions">
+                    <button class="btn-analyze" id="submitBtn">
+                        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                        Analyser l'image
+                    </button>
+                    <button class="btn-reset" id="resetBtn" title="Changer d'image">
+                        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="loading-card" id="loadingCard">
+                <div class="spinner"></div>
+                <p>Analyse de l'image en cours...</p>
+                <p class="loading-sub">Identification de l'insecte dans notre base</p>
+            </div>
+
+            <div class="result-card" id="resultCard">
+                <div class="result-header">
+                    <div class="result-status-dot"></div>
+                    <div class="result-header-text">
+                        <div class="result-header-label">Insecte identifié</div>
+                        <div class="result-header-value" id="predictionText">—</div>
+                    </div>
+                </div>
+                <div class="result-body">
+                    <div class="confidence-row">
+                        <span class="confidence-label">Indice de confiance</span>
+                        <span class="confidence-value" id="confidenceText">—</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" id="confidenceBar"></div>
+                    </div>
+
+                    <button class="btn-new-scan" id="newScanBtn">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                        Effectuer une nouvelle analyse
+                    </button>
+
+                    <p class="error-text" id="errorMessage"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- DROITE : CHAT (Assistant) -->
+        <div class="right-panel">
+            <div class="chat-header">
+                <div class="chat-avatar">
+                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+                </div>
+                <div class="chat-header-text">
+                    <h3>Assistant expert</h3>
+                    <p><span class="online-dot"></span>Prêt à vous conseiller</p>
+                </div>
+            </div>
+
+            <div class="chat-messages" id="chatMessages">
+                <div class="msg-row">
+                    <div class="msg-avatar bot">
+                        <svg width="13" height="13" fill="none" stroke="var(--green-300)" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+                    </div>
+                    <div>
+                        <div class="msg-bubble bot">
+                            Bonjour ! Une fois l'insecte détecté, posez-moi vos questions. Je chercherai les meilleurs traitements et méthodes de prévention dans nos documents agricoles.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-footer">
+                <form id="chatForm">
+                    <div class="chat-input-row">
+                        <input type="text" id="chatInput" placeholder="Demandez un traitement à l'assistant..." required>
+                        <button type="submit" class="send-btn" id="sendBtn">
+                            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <!-- LOGIQUE JAVASCRIPT CONNECTÉE À FASTAPI -->
+    <script>
+        const API_BASE_URL = "http://127.0.0.1:8000";
+
+        // ===================================================
+        // GESTION DE L'INTERFACE (ÉTATS)
+        // ===================================================
+        const introText   = document.getElementById('introText');
+        const dropzone    = document.getElementById('dropzone');
+        const previewCard = document.getElementById('previewCard');
+        const loadingCard = document.getElementById('loadingCard');
+        const resultCard  = document.getElementById('resultCard');
+
+        function setUIState(state) {
+            introText.style.display   = (state === 'initial') ? 'block' : 'none';
+            dropzone.style.display    = (state === 'initial') ? 'block' : 'none';
+            previewCard.style.display = (state === 'preview') ? 'block' : 'none';
+            loadingCard.style.display = (state === 'loading') ? 'block' : 'none';
+            resultCard.style.display  = (state === 'result')  ? 'block' : 'none';
+        }
+        setUIState('initial');
+
+        // ===================================================
+        // ENDPOINT 1 : IDENTIFICATION (IMAGE)
+        // ===================================================
+        const imageInput     = document.getElementById('imageInput');
+        const imagePreview   = document.getElementById('imagePreview');
+        const submitBtn      = document.getElementById('submitBtn');
+        const resetBtn       = document.getElementById('resetBtn');
+        const newScanBtn     = document.getElementById('newScanBtn');
+        const predictionText = document.getElementById('predictionText');
+        const confidenceText = document.getElementById('confidenceText');
+        const confidenceBar  = document.getElementById('confidenceBar');
+        const errorMessage   = document.getElementById('errorMessage');
+
+        imageInput.addEventListener('change', e => {
+            if (e.target.files[0]) {
+                const reader = new FileReader();
+                reader.onload = ev => {
+                    imagePreview.src = ev.target.result;
+                    setUIState('preview');
+                };
+                reader.readAsDataURL(e.target.files[0]);
+            }
+        });
+
+        resetBtn.addEventListener('click', () => { imageInput.value = ''; setUIState('initial'); });
+        newScanBtn.addEventListener('click', () => { imageInput.value = ''; confidenceBar.style.width = '0%'; setUIState('initial'); });
+
+        submitBtn.addEventListener('click', async () => {
+            const file = imageInput.files[0];
+            if (!file) return;
+
+            submitBtn.disabled = true;
+            errorMessage.style.display = 'none';
+            setUIState('loading');
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/predict-insect`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) throw new Error(`Erreur serveur`);
+                const data = await response.json();
+
+                const confPercent = (data.confidence * 100).toFixed(1);
+                predictionText.textContent = data.prediction;
+                confidenceText.textContent = confPercent + "%";
+                
+                setUIState('result');
+                setTimeout(() => { confidenceBar.style.width = confPercent + '%'; }, 80);
+
+                // Message automatique dans le chat pour proposer de l'aide
+                setTimeout(() => {
+                    addBotMessage(`Je vois qu'il s'agit d'un(e) <b>${data.prediction}</b>. Souhaitez-vous que je cherche les traitements recommandés pour cet insecte ?`);
+                    addSuggestions([
+                        `Quels traitements naturels contre le ${data.prediction} ?`,
+                        `Comment prévenir l'apparition de ${data.prediction} ?`
+                    ]);
+                }, 800);
+
+            } catch (err) {
+                errorMessage.textContent = 'Erreur lors de la communication avec le serveur d\'analyse.';
+                errorMessage.style.display = 'block';
+                setUIState('result');
+            } finally {
+                submitBtn.disabled = false;
+            }
+        });
+
+        // ===================================================
+        // ENDPOINT 2 : CHAT ASSISTANT (RAG)
+        // ===================================================
+        const chatMessages = document.getElementById('chatMessages');
+        const chatForm     = document.getElementById('chatForm');
+        const chatInput    = document.getElementById('chatInput');
+        const sendBtn      = document.getElementById('sendBtn');
+
+        function addUserMessage(text) {
+            const div = document.createElement('div');
+            div.className = 'msg-row user';
+            div.innerHTML = `
+                <div class="msg-avatar user-av">
+                    <svg width="13" height="13" fill="white" viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+                </div>
+                <div class="msg-bubble user">${text}</div>
+            `;
+            chatMessages.appendChild(div);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function addBotMessage(html, sources = []) {
+            let sourceHtml = '';
+            
+            // Si des sources sont disponibles, on crée un menu accordéon (<details>) pour les afficher
+            if (sources && sources.length > 0) {
+                let sourcesList = sources.map((s, i) => `<div class="source-item"><strong>Document ${i+1}:</strong> ${s}</div>`).join('');
+                sourceHtml = `
+                <details class="rag-sources-details">
+                    <summary>Voir les documents de référence extraits</summary>
+                    <div class="sources-content">
+                        ${sourcesList}
+                    </div>
+                </details>`;
+            }
+            
+            const div = document.createElement('div');
+            div.className = 'msg-row';
+            div.innerHTML = `
+                <div class="msg-avatar bot">
+                    <svg width="13" height="13" fill="none" stroke="var(--green-300)" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+                </div>
+                <div class="msg-bubble bot" style="display:flex; flex-direction:column;">
+                    <div>${html}</div>
+                    ${sourceHtml}
+                </div>
+            `;
+            chatMessages.appendChild(div);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            // Enlever les suggestions précédentes s'il y en a
+            const oldSuggestions = document.querySelectorAll('.suggestions');
+            oldSuggestions.forEach(el => el.remove());
+        }
+
+        function addSuggestions(list) {
+            const div = document.createElement('div');
+            div.className = 'suggestions msg-row';
+            div.style.marginLeft = '40px';
+            let buttons = list.map(text => `<button class="suggestion-chip" onclick="submitSuggestion('${text}')">${text}</button>`).join('');
+            div.innerHTML = buttons;
+            chatMessages.appendChild(div);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Modifié : Envoi direct lors du clic sur une suggestion
+        window.submitSuggestion = function(text) {
+            if(sendBtn.disabled) return;
+            handleUserMessage(text);
+        }
+
+        function showTyping() {
+            const div = document.createElement('div');
+            div.className = 'msg-row';
+            div.id = 'typingIndicator';
+            div.innerHTML = `
+                <div class="msg-avatar bot">
+                    <svg width="13" height="13" fill="none" stroke="var(--green-300)" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+                </div>
+                <div class="msg-typing"><span></span><span></span><span></span></div>
+            `;
+            chatMessages.appendChild(div);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function hideTyping() {
+            const t = document.getElementById('typingIndicator');
+            if (t) t.remove();
+        }
+
+        chatForm.addEventListener('submit', async e => {
+            e.preventDefault();
+            const text = chatInput.value.trim();
+            if (!text) return;
+            handleUserMessage(text);
+        });
+
+        // Fonction centralisée pour envoyer un message (via form ou click suggestion)
+        async function handleUserMessage(text) {
+            // Nettoyage visuel des anciennes suggestions avant d'envoyer
+            const oldSuggestions = document.querySelectorAll('.suggestions');
+            oldSuggestions.forEach(el => el.remove());
+
+            addUserMessage(text);
+            chatInput.value = '';
+            sendBtn.disabled = true;
+            showTyping();
+
+            try {
+                const res = await fetch(`${API_BASE_URL}/ask-rag`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question: text, n_results: 3 })
+                });
+
+                if (!res.ok) throw new Error("Erreur serveur");
+                const data = await res.json();
+                
+                hideTyping();
+                
+                // Formater la réponse pour garder les retours à la ligne
+                const formattedAnswer = data.answer.replace(/\n/g, '<br>');
+                // On passe les sources à la fonction pour les afficher
+                addBotMessage(formattedAnswer, data.sources);
+
+            } catch (err) {
+                hideTyping();
+                addBotMessage("Désolé, une erreur est survenue lors de la recherche des informations.");
+            } finally {
+                sendBtn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
